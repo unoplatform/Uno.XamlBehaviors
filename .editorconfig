@@ -1,0 +1,78 @@
+# Remove the line below if you want to inherit .editorconfig settings from higher directories
+root = true
+
+# All files
+[*]
+
+#### Core EditorConfig Options ####
+
+# Encoding
+charset = utf-8
+
+# Indentation and spacing
+tab_width = 4
+indent_size = 4
+indent_style = space
+
+# New line preferences
+end_of_line = crlf
+insert_final_newline = false
+trim_trailing_whitespace = true
+
+# Misc settings
+max_line_length = 160
+file_header_template = Copyright (c) Microsoft Corporation.\r\nLicensed under the MIT License.
+
+# C# files
+[*.cs]
+
+#### .NET Coding Conventions ####
+
+# 'this.' and 'Me.' preferences.
+# Note: IDE0003 and IDE0009 are 'silent' by default.
+dotnet_diagnostic.IDE0003.severity = warning
+dotnet_diagnostic.IDE0009.severity = warning
+
+# Namespace preferences.
+# Note: 'dotnet_style_namespace_match_folder' defaults to 'true'.
+dotnet_style_namespace_match_folder = false
+
+#### C# Coding Conventions ####
+
+# Primary constructor preference.
+# Note: 'csharp_style_prefer_primary_constructors' defaults to 'true'.
+csharp_style_prefer_primary_constructors = false
+
+# Expression-bodied members.
+# Note: these default to 'true' (accessors, indexers, lambdas, properties) or 'false' (local functions, operators).
+csharp_style_expression_bodied_accessors = when_on_single_line
+csharp_style_expression_bodied_indexers = when_on_single_line
+csharp_style_expression_bodied_lambdas = when_on_single_line
+csharp_style_expression_bodied_local_functions = when_on_single_line
+csharp_style_expression_bodied_operators = when_on_single_line
+csharp_style_expression_bodied_properties = when_on_single_line
+
+# Namespace declaration preferences.
+# Note: 'csharp_style_namespace_declarations' defaults to 'block_scoped' with a 'silent' severity.
+csharp_style_namespace_declarations = file_scoped:warning
+
+#### Deviations from the CsWinRT .editorconfig ####
+
+# Range and index operators.
+# Note: the legacy uap10.0 project compiles the same code and has no 'System.Range' and 'System.Index', so 'Substring' calls can't be replaced.
+dotnet_diagnostic.IDE0057.severity = none
+
+# Conditional expressions.
+# Note: manual 'if'/'else' statements are easier to read than the ternary expressions the code fixers rewrite them to (for returns and assignments).
+dotnet_diagnostic.IDE0046.severity = none
+dotnet_diagnostic.IDE0045.severity = none
+
+# Throw helpers.
+# Note: the legacy uap10.0 project compiles the same code and has no 'ArgumentNullException.ThrowIfNull' or 'ArgumentOutOfRangeException.ThrowIfNegative' (they come from the newer BCL), so those suggestions can't be applied. Revisit if the legacy target is ever dropped.
+dotnet_diagnostic.CA1510.severity = none
+dotnet_diagnostic.CA1512.severity = none
+
+# Sample XAML event handlers (unused parameters).
+# Note: the handlers that the XAML of the sample wires up (`Click="..."`, in MainPage.xaml.cs and ContentDialogSample.xaml.cs) have the signature of the event, so their `sender`/`e` parameters can't be removed. The strict compiler build doesn't report them, only `dotnet format` does (it doesn't see the event wiring that the XAML compiler generates).
+[samples/XAMLBehaviorsSample/{MainPage,ContentDialogSample}.xaml.cs]
+dotnet_diagnostic.IDE0060.severity = none

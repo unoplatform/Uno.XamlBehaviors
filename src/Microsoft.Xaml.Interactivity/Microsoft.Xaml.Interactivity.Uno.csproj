@@ -1,0 +1,37 @@
+﻿<Project Sdk="Uno.Sdk">
+	<PropertyGroup>
+		<TargetFrameworks>net10.0;net10.0-ios;net10.0-android</TargetFrameworks>
+		<!-- Lets CI build only some flavors, e.g. net10.0 for the desktop runtime tests on Linux where the iOS workload is unavailable. -->
+		<TargetFrameworks Condition="'$(BehaviorsTargetFrameworksOverride)'!=''">$(BehaviorsTargetFrameworksOverride)</TargetFrameworks>
+		<OutputType>Library</OutputType>
+		<UnoSingleProject>true</UnoSingleProject>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<AssemblyName>Microsoft.Xaml.Interactivity</AssemblyName>
+		<RootNamespace>Microsoft.Xaml.Interactivity</RootNamespace>
+		<PackageId>Uno.Microsoft.Xaml.Behaviors.Interactivity.WinUI</PackageId>
+		<DefineConstants>$(DefineConstants);WinUI</DefineConstants>
+		<NoWarn>$(NoWarn);NU1701</NoWarn>
+		<!-- Shared code calls a few APIs Uno has not implemented yet; keep those visible without failing Release builds. -->
+		<WarningsNotAsErrors>$(WarningsNotAsErrors);Uno0001</WarningsNotAsErrors>
+
+		<OutputPath>..\..\out\$(SolutionName)\bin\$(Platform)\$(Configuration)\</OutputPath>
+		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+	</PropertyGroup>
+
+	<Import Project="..\Microsoft.Xaml.Interactivity.Shared\Microsoft.Xaml.Interactivity.Shared.projitems" Label="Shared" />
+
+	<Target Name="WorkaroundMissingWinAppSDKDLL_2"
+			BeforeTargets="BeforeBuild">
+
+		<!-- Workaround for
+         C:\Program Files (x86)\Microsoft Visual Studio\2019\Enterprise\MSBuild\Current\Bin\Microsoft.Common.CurrentVersion.targets(4559,5):
+				 error MSB3030: Could not copy the file "C:\a\.nuget\microsoft.windowsappsdk\1.0.0-preview3\build\..\runtimes\lib\native\AnyCPU\Microsoft.WindowsAppRuntime.Bootstrap.dll" because it was not found.
+	  -->
+		<ItemGroup>
+			<_itemToRemove Include="@(ReferenceCopyLocalPaths)" Condition="'%(FileName)%(Extension)'=='Microsoft.WindowsAppRuntime.Bootstrap.dll'" />
+			<ReferenceCopyLocalPaths Remove="@(_itemToRemove)"/>
+		</ItemGroup>
+	</Target>
+</Project>

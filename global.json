@@ -1,9 +1,15 @@
 {
   // To update the version of Uno please update the version of the Uno.Sdk here. See https://aka.platform.uno/upgrade-uno-packages for more information.
-  "msbuild-sdks": {
-    "Uno.Sdk": "7.0.5"
-  },
+  // No SDK pin (upstream pins 10.0.404): the Uno CI pins its own SDK to match uno-check, see scripts/ci/dotnet-install-windows.yml.
   "sdk": {
     "allowPrerelease": false
+  },
+  "test": {
+    "runner": "Microsoft.Testing.Platform"
+  },
+  "msbuild-sdks": {
+    "MSBuild.Sdk.Extras": "3.0.44",
+    "MSTest.Sdk": "4.5.3",
+    "Uno.Sdk": "7.0.5"
   }
 }

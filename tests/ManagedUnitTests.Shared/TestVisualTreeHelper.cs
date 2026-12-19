@@ -1,0 +1,36 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
+using System.Collections.Generic;
+using Microsoft.Xaml.Interactivity.Utility;
+#if WinUI
+using Microsoft.UI.Xaml;
+#else
+using Windows.UI.Xaml;
+#endif
+
+namespace ManagedUnitTests;
+
+/// <summary>
+/// Test impementation of VisualTreeHelper.  Enables unit testing of code that
+/// uses VisualTreeHelper without needing a real visual tree.
+/// </summary>
+internal class TestVisualTreeHelper : IVisualTreeHelper
+{
+    private readonly Dictionary<DependencyObject, DependencyObject> _parents = [];
+
+    public void AddChild(DependencyObject parent, DependencyObject child)
+    {
+        _parents[child] = parent;
+    }
+
+    #region IVisualTreeHelper implementation
+
+    public DependencyObject? GetParent(DependencyObject child)
+    {
+        _ = _parents.TryGetValue(child, out DependencyObject? parent);
+        return parent;
+    }
+
+    #endregion
+}

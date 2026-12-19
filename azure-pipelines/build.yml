@@ -19,8 +19,6 @@ variables:
   value: ${{ parameters.OfficialRelease }}
 - name: Codeql.Enabled
   value: true
-- name: Codeql.ExcludePathPatterns
-  value: 'src/BehaviorsSDKNative'
 - name: SignType
   ${{ if eq(variables['Build.OfficialRelease'], 'true') }}:
     value: real
@@ -42,12 +40,10 @@ extends:
     settings:
       networkIsolationPolicy: Permissive,CFSClean,CFSClean2,CFSClean3
     pool:
-      name: VSEngSS-MicroBuild2022-1ES
+      name: VSEng-MicroBuildVSStable
+      os: windows
     sdl:
-      sourceAnalysisPool:
-        name: AzurePipelines-EO
-        image: 1ESPT-Windows2022
-        os: windows
+      sourceAnalysisPool: VSEng-MicroBuildVSStable
       policheck:
         enabled: true
         exclusionsFile: $(System.DefaultWorkingDirectory)\azure-pipelines\PoliCheckExclusions.xml
@@ -62,9 +58,7 @@ extends:
         displayName: 'Build'
         timeoutInMinutes: 120
         pool:
-          name: VSEngSS-MicroBuild2022-1ES
-          demands:
-          - ImageOverride -equals server2022-microbuildVS2022-1ES
+          name: VSEng-MicroBuildVSStable
         templateContext:
           mb:
             signing:
@@ -101,22 +95,28 @@ extends:
             SourceFolder: out
             Contents: '**\'
         - task: UseDotNet@2
-          displayName: Use .NET SDK 9.0.x
+          displayName: Use the .NET SDK from global.json
           inputs:
-            version: 9.0.x
+            useGlobalJson: true
             performMultiLevelLookup: true
         - task: NuGetToolInstaller@1
-          displayName: Use NuGet 6.x
+          displayName: Use NuGet 7.x
           inputs:
-            versionSpec: 6.x
+            versionSpec: 7.x
         - task: NuGetAuthenticate@1
           displayName: NuGet Authenticate
-        - task: NuGetCommand@2
-          displayName: Restore BehaviorsSDKManaged.sln
+        # The MSBuild SDKs in global.json (MSTest.Sdk, MSBuild.Sdk.Extras) are resolved by the NuGet SDK resolver while the projects are
+        # evaluated. It reads the nuget.config files above the projects, and not the /p:RestoreConfigFile below, so this makes it use the
+        # internal feed too. The copy is temporary (the file is not committed), see azure-pipelines\nuget.config.
+        - powershell: Copy-Item azure-pipelines\nuget.config nuget.config
+          displayName: Use the internal NuGet feed to resolve the MSBuild SDKs
+        - task: VSBuild@1
+          displayName: Restore XamlBehaviors.slnx
           inputs:
-            solution: src\BehaviorsSDKManaged\BehaviorsSDKManaged.sln
-            selectOrConfig: config
-            nugetConfigPath: azure-pipelines/nuget.config
+            solution: XamlBehaviors.slnx
+            msbuildArgs: /t:Restore /p:RestoreConfigFile="$(Build.SourcesDirectory)\azure-pipelines\nuget.config"
+            platform: Any CPU
+            configuration: Release
         - task: MicroBuildSigningPlugin@4
           inputs:
             signType: '$(SignType)'
@@ -124,9 +124,9 @@ extends:
           env:
             TeamName: '$(TeamName)'
         - task: VSBuild@1
-          displayName: Build BehaviorsSDKManaged.sln
+          displayName: Build XamlBehaviors.slnx
           inputs:
-            solution: src\BehaviorsSDKManaged\BehaviorsSDKManaged.sln
+            solution: XamlBehaviors.slnx
             msbuildArgs: /p:ContinuousIntegrationBuild=true /bl:$(Build.ArtifactStagingDirectory)\Logs\behaviors_sdk_managed.binlog
             platform: Any CPU
             configuration: Release
@@ -134,20 +134,22 @@ extends:
         - task: VSBuild@1
           displayName: Build UWP Managed NuGet package
           inputs:
-            solution: src\BehaviorsSDKManaged\Microsoft.Xaml.Interactivity.Uwp\Microsoft.Xaml.Interactivity.Uwp.csproj
-            msbuildArgs: /t:Pack /p:SignType=$(SignType) /p:TimestampPackage=$(TimestampPackage) /p:PackageOutputPath="$(Build.SourcesDirectory)\out"
+            solution: src\Microsoft.Xaml.Interactivity.Uwp\Microsoft.Xaml.Interactivity.Uwp.csproj
+            msbuildArgs: /t:Pack /p:NoBuild=true /p:SignType=$(SignType) /p:TimestampPackage=$(TimestampPackage) /p:PackageOutputPath="$(Build.SourcesDirectory)\out"
             configuration: Release
         - task: VSBuild@1
           displayName: Build WinUI Managed NuGet package
           inputs:
-            solution: src\BehaviorsSDKManaged\Microsoft.Xaml.Interactivity.WinUI\Microsoft.Xaml.Interactivity.WinUI.csproj
-            msbuildArgs: /t:Pack /p:SignType=$(SignType) /p:TimestampPackage=$(TimestampPackage) /p:PackageOutputPath="$(Build.SourcesDirectory)\out"
+            solution: src\Microsoft.Xaml.Interactivity.WinUI\Microsoft.Xaml.Interactivity.WinUI.csproj
+            msbuildArgs: /t:Pack /p:NoBuild=true /p:SignType=$(SignType) /p:TimestampPackage=$(TimestampPackage) /p:PackageOutputPath="$(Build.SourcesDirectory)\out"
             configuration: Release
         - task: CopyFiles@2
           displayName: 'Copy Symbols to: $(Pipeline.Workspace)\Symbols'
           inputs:
-            SourceFolder: $(Build.SourcesDirectory)\out
-            Contents: '**\bin\**\*.pdb'
+            SourceFolder: $(Build.SourcesDirectory)
+            Contents: |
+              out\**\bin\**\*.pdb
+              src\Microsoft.Xaml.Interactivity.*\bin\Release\**\*.pdb
             TargetFolder: $(Pipeline.Workspace)\Symbols
         - task: MicroBuildArchiveSymbols@6
           displayName: Archive Symbols

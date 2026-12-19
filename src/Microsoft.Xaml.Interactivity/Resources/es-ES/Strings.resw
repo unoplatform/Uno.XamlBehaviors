@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CallMethodActionValidMethodNotFoundExceptionMessage" xml:space="preserve">
+    <value>No se puede encontrar el método denominado {0} en el objeto de tipo {1} que coincida con la signatura esperada.</value>
+    <comment>{0} is the name of the method that could not be found. {1} is the name of the type that was searched for the method.</comment>
+  </data>
+  <data name="CannotAttachBehaviorMultipleTimesExceptionMessage" xml:space="preserve">
+    <value>No se puede adjuntar una instancia de Behavior a más de un objeto simultáneamente.</value>
+  </data>
+  <data name="ChangePropertyActionCannotFindPropertyNameExceptionMessage" xml:space="preserve">
+    <value>No se puede encontrar una propiedad con el nombre {0} en el tipo {1}.</value>
+    <comment>{0} is the PropertyName property value specified by the user. {1} is the Type we are trying to find a property on.</comment>
+  </data>
+  <data name="ChangePropertyActionCannotSetValueExceptionMessage" xml:space="preserve">
+    <value>No se puede asignar un valor del tipo {0} a la propiedad {1} del tipo {2}. A la propiedad {1} solo se le pueden asignar valores del tipo {2}.</value>
+    <comment>{0} is the type name of the illegal value, or "null" if value is null. {1} is the name of the property. {2} is the type of the property.</comment>
+  </data>
+  <data name="ChangeDependencyPropertyActionCannotSetValueExceptionMessage" xml:space="preserve">
+    <value>No se puede asignar un valor del tipo {0} a una propiedad de dependencia cuyo valor predeterminado es del tipo {1}. El valor Value de la acción no se convierte, por lo que debe ser del tipo de la propiedad (una propiedad de tipo object con un valor predeterminado de un tipo de valor solo acepta ese tipo o null). En XAML, use la sintaxis de elemento con tipo para Value, por ejemplo &lt;Visibility&gt;Collapsed&lt;/Visibility&gt; y no la cadena Collapsed.</value>
+    <comment>{0} is the type name of the illegal value. {1} is the type of the default value of the property. The text in the angle brackets is XAML markup that must not be translated.</comment>
+  </data>
+  <data name="ChangePropertyActionPropertyIsReadOnlyExceptionMessage" xml:space="preserve">
+    <value>La propiedad {0} definida por el tipo {1} no expone un método set y, por lo tanto, no se puede modificar.</value>
+    <comment>{0} is the name of the property. {1} is the name of the type that defines the property.</comment>
+  </data>
+  <data name="GoToStateActionTargetHasNoStateGroups" xml:space="preserve">
+    <value>El destino {0} no define ningún objeto VisualStateGroup.</value>
+    <comment>{0} is an element name and could be an empty string.</comment>
+  </data>
+  <data name="InvalidLeftOperand" xml:space="preserve">
+    <value>La propiedad Binding del tipo {0} no se puede usar con el operador {1}.</value>
+    <comment>{0} is the type of the DataTriggerBehavior.Binding property specified by the user. {1} is one of the ComparisonConditionType enum values.</comment>
+  </data>
+  <data name="InvalidOperands" xml:space="preserve">
+    <value>La propiedad Binding del tipo {0} y la propiedad Value del tipo {1} no se pueden usar con el operador {2}.</value>
+    <comment>{0} is the type of the DataTriggerBehavior.Binding property specified by the user. {1} is the type of the DataTriggerBehavior.Value property specified by the user. {2} is one of the ComparisonConditionType enum values.</comment>
+  </data>
+  <data name="InvalidRightOperand" xml:space="preserve">
+    <value>La propiedad Value del tipo {0} no se puede usar con el operador {1}.</value>
+    <comment>{0} is the type of the DataTriggerBehavior.Value property specified by the user. {1} is one of the ComparisonConditionType enum values.</comment>
+  </data>
+  <data name="DuplicateBehaviorInCollectionExceptionMessage" xml:space="preserve">
+    <value>No se puede agregar una instancia de Behavior a un BehaviorCollection más de una vez.</value>
+  </data>
+  <data name="InvalidAssociatedObjectExceptionMessage" xml:space="preserve">
+    <value>AssociatedObject es del tipo {0}, pero debería ser del tipo {1}.</value>
+  </data>
+  <data name="NonActionAddedToActionCollectionExceptionMessage" xml:space="preserve">
+    <value>Solo se admiten tipos IAction en ActionCollection.</value>
+  </data>
+  <data name="NonBehaviorAddedToBehaviorCollectionExceptionMessage" xml:space="preserve">
+    <value>Solo se admiten tipos IBehavior en BehaviorCollection.</value>
+  </data>
+</root>

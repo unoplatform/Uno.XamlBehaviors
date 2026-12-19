@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/CS/XAMLBehaviorsSample.Shared/XAMLBehaviorsSample.Shared.shproj" />
+    <Project Path="samples/CS/XamlBehaviorsSample.Uno/XamlBehaviorsSampleUno.csproj" />
+  </Folder>
+  <Folder Name="/build/">
+    <File Path=".editorconfig" />
+    <File Path=".vsts-ci.yml" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="global.json" />
+    <File Path="src/Directory.Build.targets" />
+    <File Path="version.json" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="src/Microsoft.Xaml.Interactivity.RuntimeTests/Microsoft.Xaml.Interactivity.RuntimeTests.csproj" />
+  </Folder>
+  <Project Path="src/Microsoft.Xaml.Interactivity.Shared/Microsoft.Xaml.Interactivity.Shared.shproj" />
+  <Project Path="src/Microsoft.Xaml.Interactivity/Microsoft.Xaml.Interactivity.Uno.csproj" />
+</Solution>

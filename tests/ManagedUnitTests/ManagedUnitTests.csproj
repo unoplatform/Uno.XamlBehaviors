@@ -1,0 +1,77 @@
+﻿<Project>
+  <Import Project="Sdk.props" Sdk="MSBuild.Sdk.Extras" />
+  <Import Project="Sdk.props" Sdk="MSTest.Sdk" />
+
+  <!--
+    Classic UWP (uap10.0) test app that hosts Microsoft.Testing.Platform in its own process. It keeps the project shape of the
+    legacy library it tests (desktop MSBuild with the UWP tools). The tests are the ones in ManagedUnitTests.Shared. Run them with:
+    msbuild tests\ManagedUnitTests\ManagedUnitTests.csproj /t:InvokeTestingPlatform /p:Configuration=Release /p:Platform=x64
+  -->
+  <PropertyGroup>
+    <TargetFramework>uap10.0.16299</TargetFramework>
+    <TargetPlatformVersion>10.0.26100.0</TargetPlatformVersion>
+    <TargetPlatformMinVersion>10.0.16299.0</TargetPlatformMinVersion>
+    <OutputType>AppContainerExe</OutputType>
+    <Platforms>x86;x64</Platforms>
+    <RootNamespace>ManagedUnitTests</RootNamespace>
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <UseDotNetNativeToolchain>false</UseDotNetNativeToolchain>
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <GenerateAppxPackageOnBuild>false</GenerateAppxPackageOnBuild>
+    <AppxGeneratePrisForPortableLibrariesEnabled>false</AppxGeneratePrisForPortableLibrariesEnabled>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <EnableMicrosoftTestingPlatform>true</EnableMicrosoftTestingPlatform>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <GenerateTestingPlatformEntryPoint>false</GenerateTestingPlatformEntryPoint>
+    <GenerateTestingPlatformApplicationHelper>false</GenerateTestingPlatformApplicationHelper>
+    <GenerateSelfRegisteredExtensions>false</GenerateSelfRegisteredExtensions>
+    <TestingExtensionsProfile>None</TestingExtensionsProfile>
+    <EnableMicrosoftTestingExtensionsTrxReport>true</EnableMicrosoftTestingExtensionsTrxReport>
+    <DefineConstants>$(DefineConstants);NETFX_CORE;WINDOWS_UWP</DefineConstants>
+  </PropertyGroup>
+
+  <!--
+    The Microsoft.Testing.Extensions.PackagedApp.MSBuild package adds a source file to this app (ClassicUwpMtpBootstrap.cs, from the NuGet
+    cache, as it is a uap project) that breaks two of the code style rules enforced in the build (IDE0008 and IDE0300). It is not ours and
+    is outside of the repo, so the .editorconfig can't reach it: these two rules are turned off for this app until it is fixed upstream,
+    see https://github.com/microsoft/testfx/issues/12999. The other test apps analyze the same shared tests with them.
+  -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);IDE0008;IDE0300</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ApplicationDefinition Include="UnitTestApp.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Compile Update="UnitTestApp.xaml.cs">
+      <DependentUpon>UnitTestApp.xaml</DependentUpon>
+    </Compile>
+    <AppxManifest Include="Package.appxmanifest" />
+    <Content Include="..\ManagedUnitTests.Shared\Assets\**\*" Link="Assets\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETCore.UniversalWindowsPlatform" Version="6.2.14" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Microsoft.Xaml.Interactivity\Microsoft.Xaml.Interactivity.csproj" />
+  </ItemGroup>
+
+  <!-- The adapter assets that the UAP target needs next to the app (as in the testfx ClassicUwpMtpApp sample) -->
+  <ItemGroup>
+    <Content Include="$(NuGetPackageRoot)\mstest.testframework\$(MSTestVersion)\lib\uap10.0\MSTest.TestFramework.dll"
+             Link="MSTest.TestFramework.dll"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(NuGetPackageRoot)\mstest.testframework\$(MSTestVersion)\lib\uap10.0\MSTest.TestFramework.Extensions.dll"
+             Link="MSTest.TestFramework.Extensions.dll"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Import Project="..\ManagedUnitTests.Shared\ManagedUnitTests.Shared.projitems" Label="Shared" />
+
+  <Import Project="Sdk.targets" Sdk="MSBuild.Sdk.Extras" />
+  <Import Project="Sdk.targets" Sdk="MSTest.Sdk" />
+</Project>

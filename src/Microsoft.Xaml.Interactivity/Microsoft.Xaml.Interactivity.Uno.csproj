@@ -10,7 +10,22 @@
 	<PropertyGroup>
 		<AssemblyName>Microsoft.Xaml.Interactivity</AssemblyName>
 		<RootNamespace>Microsoft.Xaml.Interactivity</RootNamespace>
-		<PackageId>Uno.Microsoft.Xaml.Behaviors.Interactivity.WinUI</PackageId>
+		<!-- Mirrors Microsoft.Xaml.Behaviors.WinUI.Managed; the version follows upstream with a '-uno.N' suffix (version.json). -->
+		<PackageId>Uno.Microsoft.Xaml.Behaviors.WinUI.Managed</PackageId>
+		<Title>Uno.Microsoft.Xaml.Behaviors.WinUI.Managed</Title>
+		<Description>Easily add interactivity to your Uno Platform apps using XAML Behaviors. Behaviors encapsulate reusable functionalities for elements that can be easily added to your XAML without the need for more imperative code. This is the Uno Platform port of Microsoft.Xaml.Behaviors.WinUI.Managed for iOS, Android, WebAssembly and Desktop (Skia); on Windows App SDK use Microsoft.Xaml.Behaviors.WinUI.Managed.</Description>
+		<Authors>Uno Platform, Microsoft</Authors>
+		<Copyright>© Microsoft Corporation. Uno Platform port © Uno Platform Inc. All rights reserved.</Copyright>
+		<PackageTags>Behavior Action Behaviors Actions Blend Managed C# Interaction Interactivity Interactions WinUI Uno</PackageTags>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageProjectUrl>https://github.com/unoplatform/Uno.XamlBehaviors</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/unoplatform/Uno.XamlBehaviors</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageIcon>XAMLInteractiveBehaviors_Uno_256x.png</PackageIcon>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<!-- The shared Properties\AssemblyInfo.cs already declares these. -->
+		<GenerateAssemblyDescriptionAttribute>false</GenerateAssemblyDescriptionAttribute>
+		<GenerateAssemblyCopyrightAttribute>false</GenerateAssemblyCopyrightAttribute>
 		<DefineConstants>$(DefineConstants);WinUI</DefineConstants>
 		<NoWarn>$(NoWarn);NU1701</NoWarn>
 		<!-- Shared code calls a few APIs Uno has not implemented yet; keep those visible without failing Release builds. -->
@@ -24,6 +39,11 @@
 		<OutputPath>..\..\out\$(SolutionName)\bin\$(Platform)\$(Configuration)\</OutputPath>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="..\..\assets\XAMLInteractiveBehaviors_Uno_256x.png" Pack="true" PackagePath="\" Visible="false" />
+		<None Include="NuGetReadme.md" Pack="true" PackagePath="README.md" />
+	</ItemGroup>
 
 	<Import Project="..\Microsoft.Xaml.Interactivity.Shared\Microsoft.Xaml.Interactivity.Shared.projitems" Label="Shared" />
 

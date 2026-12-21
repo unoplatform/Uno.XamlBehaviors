@@ -2,12 +2,15 @@
 
 This port allows for Uno-based apps to use behaviors on iOS, Android, WebAssembly and Desktop (Skia).
 
-The [Uno.Microsoft.Xaml.Behaviors.Interactivity.WinUI](https://www.nuget.org/packages/Uno.Microsoft.Xaml.Behaviors.Interactivity.WinUI) NuGet package is available.
+The [Uno.Microsoft.Xaml.Behaviors.WinUI.Managed](https://www.nuget.org/packages/Uno.Microsoft.Xaml.Behaviors.WinUI.Managed) NuGet package is available. It mirrors Microsoft's [Microsoft.Xaml.Behaviors.WinUI.Managed](https://www.nuget.org/packages/Microsoft.Xaml.Behaviors.WinUI.Managed): `3.1.0-preview1-uno.N` is upstream `3.1.0-preview1` plus Uno build `N`.
 
-| Package version | Uno Platform | Target frameworks |
-| --------------- | ------------ | ----------------- |
-| 4.x | 7.0 and later | `net10.0`, `net10.0-ios`, `net10.0-android` |
-| 3.x | 5.x / 6.x | `net8.0`, `net8.0-ios`, `net8.0-android`, `net8.0-macos`, `net8.0-maccatalyst` |
+| Package | Version | Uno Platform | Target frameworks |
+| ------- | ------- | ------------ | ----------------- |
+| `Uno.Microsoft.Xaml.Behaviors.WinUI.Managed` | 3.1.0-preview1-uno.N and later | 7.0 and later | `net10.0`, `net10.0-ios`, `net10.0-android` |
+| `Uno.Microsoft.Xaml.Behaviors.Interactivity.WinUI` (discontinued) | 4.x | 7.0 | `net10.0`, `net10.0-ios`, `net10.0-android` |
+| `Uno.Microsoft.Xaml.Behaviors.Interactivity.WinUI` (discontinued) | 3.x | 5.x / 6.x | `net8.0`, `net8.0-ios`, `net8.0-android`, `net8.0-macos`, `net8.0-maccatalyst` |
+
+To move from `Uno.Microsoft.Xaml.Behaviors.Interactivity.WinUI`, swap the package reference; the assembly, namespaces and APIs are unchanged.
 
 The UWP-flavoured `Uno.Microsoft.Xaml.Behaviors.Interactivity` package (based on `Uno.UI`) is discontinued; its last version is 3.x.
 
@@ -15,10 +18,10 @@ On the WinAppSDK (`-windows`) target, reference Microsoft's package instead:
 
 ```xml
 <ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
-  <PackageReference Include="Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.0.1" />
+  <PackageReference Include="Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview1" />
 </ItemGroup>
 <ItemGroup Condition="!$(TargetFramework.Contains('-windows'))">
-  <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.Interactivity.WinUI" Version="4.0.0" />
+  <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview1-uno.1" />
 </ItemGroup>
 ```
 

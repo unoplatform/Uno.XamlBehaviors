@@ -1,0 +1,61 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects>$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>8b9d6a1e-4c5f-4b6e-9a3d-2f7c1e0d5a44</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>ManagedUnitTests</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)ActionCollectionTest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ActionMarkupPage.xaml.cs">
+      <DependentUpon>ActionMarkupPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="$(MSBuildThisFileDirectory)BehaviorCollectionTest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)BlankPage.xaml.cs">
+      <DependentUpon>BlankPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="$(MSBuildThisFileDirectory)ChangeDependencyPropertyActionTest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DataTriggerBehaviorTest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ElementLoadStateTest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EventTriggerBehaviorsTest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EventTriggerBehaviorTest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EventTriggerTest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)GoToStateActionTest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)InteractionTest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)LoadedDependentBehaviorTest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)LoadedDependentMarkupPage.xaml.cs">
+      <DependentUpon>LoadedDependentMarkupPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="$(MSBuildThisFileDirectory)ManualTrigger.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)NavigateToPageActionTest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ResourceHelperTest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SkipOnNativeAotAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Stubs.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)TestUitilties.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)TestVisualTreeHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)TriggerMarkupPage.xaml.cs">
+      <DependentUpon>TriggerMarkupPage.xaml</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Include="$(MSBuildThisFileDirectory)ActionMarkupPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)BlankPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)LoadedDependentMarkupPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)TriggerMarkupPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,36 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
+#if WinUI
+using Microsoft.UI.Xaml;
+#else
+using Windows.UI.Xaml;
+#endif
+
+namespace Microsoft.Xaml.Interactivity;
+
+/// <summary>
+/// A trigger that executes its actions when the <see cref="UIElement.GotFocus"/> event of the element it is attached to is raised.
+/// The parameter passed to the actions is the <see cref="RoutedEventArgs"/> of the event.
+/// </summary>
+public sealed class GotFocusTriggerBehavior : EventTrigger<UIElement>
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GotFocusTriggerBehavior"/> class.
+    /// </summary>
+    public GotFocusTriggerBehavior()
+    {
+    }
+
+    /// <inheritdoc/>
+    protected override void RegisterEvent(UIElement source)
+    {
+        source.GotFocus += OnEvent;
+    }
+
+    /// <inheritdoc/>
+    protected override void UnregisterEvent(UIElement source)
+    {
+        source.GotFocus -= OnEvent;
+    }
+}

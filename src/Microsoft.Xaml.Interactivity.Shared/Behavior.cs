@@ -1,0 +1,78 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
+using System;
+using System.Globalization;
+using Windows.ApplicationModel;
+
+#if WinUI
+using Microsoft.UI.Xaml;
+#else
+using Windows.UI.Xaml;
+#endif
+
+namespace Microsoft.Xaml.Interactivity;
+
+/// <summary>
+/// A base class for behaviors, implementing the basic plumbing of IBehavior
+/// </summary>
+public abstract partial class Behavior : DependencyObject, IBehavior
+{
+    /// <summary>
+    /// Gets the <see cref="DependencyObject"/> to which the behavior is attached, or <see langword="null"/> while it is detached.
+    /// </summary>
+    public DependencyObject? AssociatedObject { get; private set; }
+
+    /// <summary>
+    /// Attaches the behavior to the specified <see cref="DependencyObject"/>.
+    /// </summary>
+    /// <param name="associatedObject">The <see cref="DependencyObject"/> to which to attach.</param>
+    public void Attach(DependencyObject associatedObject)
+    {
+        if (associatedObject == AssociatedObject || DesignMode.DesignModeEnabled)
+        {
+            return;
+        }
+
+        if (AssociatedObject != null)
+        {
+            throw new InvalidOperationException(string.Format(
+                CultureInfo.CurrentCulture,
+                ResourceHelper.CannotAttachBehaviorMultipleTimesExceptionMessage,
+                associatedObject,
+                AssociatedObject));
+        }
+
+        AssociatedObject = associatedObject;
+        OnAttached();
+    }
+
+    /// <summary>
+    /// Detaches the behaviors from the <see cref="Microsoft.Xaml.Interactivity.Behavior.AssociatedObject"/>.
+    /// </summary>
+    public void Detach()
+    {
+        OnDetaching();
+        AssociatedObject = null;
+    }
+
+    /// <summary>
+    /// Called after the behavior is attached to the <see cref="Microsoft.Xaml.Interactivity.Behavior.AssociatedObject"/>.
+    /// </summary>
+    /// <remarks>
+    /// Override this to hook up functionality to the <see cref="Microsoft.Xaml.Interactivity.Behavior.AssociatedObject"/>
+    /// </remarks>
+    protected virtual void OnAttached()
+    {
+    }
+
+    /// <summary>
+    /// Called when the behavior is being detached from its <see cref="Microsoft.Xaml.Interactivity.Behavior.AssociatedObject"/>.
+    /// </summary>
+    /// <remarks>
+    /// Override this to unhook functionality from the <see cref="Microsoft.Xaml.Interactivity.Behavior.AssociatedObject"/>
+    /// </remarks>
+    protected virtual void OnDetaching()
+    {
+    }
+}

@@ -1,0 +1,37 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
+using System;
+using System.ComponentModel;
+
+namespace Microsoft.Xaml.Interactivity;
+
+/// <summary>
+/// Provides design tools information about which EventName to set for EventTriggerBehavior when instantiating an <see cref="Microsoft.Xaml.Interactivity.IAction"/>.
+/// </summary>
+[Obsolete("This attribute is deprecated and will be removed in a future version of the library.")]
+[EditorBrowsable(EditorBrowsableState.Never)]
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+public sealed class DefaultEventAttribute : Attribute
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DefaultEventAttribute"/> class.
+    /// </summary>
+    /// <param name="targetType">The type this attribute applies to.</param>
+    /// <param name="eventName">The event name for the EventTriggerBehavior.</param>
+    public DefaultEventAttribute(Type targetType, string eventName)
+    {
+        TargetType = targetType;
+        EventName = eventName;
+    }
+
+    /// <summary>
+    /// Gets the type that the <see cref="DefaultEventAttribute"/> applies to.
+    /// </summary>
+    public Type TargetType { get; }
+
+    /// <summary>
+    /// Gets the event name to pass to the EventTriggerBehavior constructor.
+    /// </summary>
+    public string EventName { get; }
+}

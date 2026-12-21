@@ -52,7 +52,7 @@ jobs:
   - template: scripts/ci/dotnet-install-windows.yml
   
   - pwsh: |
-       cd src\BehaviorsSDKManaged\Microsoft.Xaml.Interactivity
+       cd src\Microsoft.Xaml.Interactivity
        dotnet build Microsoft.Xaml.Interactivity.Uno.csproj -c Release "/p:PackageOutputPath=$(build.artifactstagingdirectory)\nuget" "/p:PackageVersion=$(NBGV_SemVer2)" "/p:InformationalVersion=$(NBGV_InformationalVersion)" /detailedsummary /bl:$(build.artifactstagingdirectory)\build-lib-winui.binlog
     displayName: Build WinUI package
 
@@ -84,7 +84,7 @@ jobs:
     vmImage: 'ubuntu-latest'
 
   variables:
-    RuntimeTestsProject: src/BehaviorsSDKManaged/Microsoft.Xaml.Interactivity.RuntimeTests
+    RuntimeTestsProject: src/Microsoft.Xaml.Interactivity.RuntimeTests
     RuntimeTestsResults: $(Build.ArtifactStagingDirectory)/desktop-runtime-tests-results.xml
 
   steps:

@@ -6,6 +6,10 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<NoWarn>$(NoWarn);NU1507;NETSDK1201;PRI257</NoWarn>
+		<!-- The upstream analysis settings (Directory.Build.props) target the shipped library, not this Uno-only demo. -->
+		<EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+		<TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+		<CodeAnalysisTreatWarningsAsErrors>false</CodeAnalysisTreatWarningsAsErrors>
 
 		<OutputType>Exe</OutputType>
 		<UnoSingleProject>true</UnoSingleProject>
@@ -69,7 +73,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\..\src\BehaviorsSDKManaged\Microsoft.Xaml.Interactivity\Microsoft.Xaml.Interactivity.Uno.csproj" />
+		<ProjectReference Include="..\..\..\src\Microsoft.Xaml.Interactivity\Microsoft.Xaml.Interactivity.Uno.csproj" />
 	</ItemGroup>
 
 </Project>

@@ -21,7 +21,7 @@
 		<PackageProjectUrl>https://github.com/unoplatform/Uno.XamlBehaviors</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/unoplatform/Uno.XamlBehaviors</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
-		<PackageIcon>uno.png</PackageIcon>
+		<PackageIcon>XAMLInteractiveBehaviors_Uno_256x.png</PackageIcon>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<!-- The shared Properties\AssemblyInfo.cs already declares these. -->
 		<GenerateAssemblyDescriptionAttribute>false</GenerateAssemblyDescriptionAttribute>
@@ -41,7 +41,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<None Include="..\..\assets\uno.png" Pack="true" PackagePath="\" Visible="false" />
+		<None Include="..\..\assets\XAMLInteractiveBehaviors_Uno_256x.png" Pack="true" PackagePath="\" Visible="false" />
 		<None Include="NuGetReadme.md" Pack="true" PackagePath="README.md" />
 	</ItemGroup>
 

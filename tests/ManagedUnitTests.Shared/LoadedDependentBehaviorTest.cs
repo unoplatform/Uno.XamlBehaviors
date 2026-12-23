@@ -34,6 +34,12 @@ public sealed class HookCall
     public int ThreadId { get; set; }
 
     public bool HasAssociatedObject { get; set; }
+
+    public bool IsAssociatedObjectLoaded { get; set; }
+
+    public FrameworkElement? Element { get; set; }
+
+    public bool ReceivedAssociatedObject { get; set; }
 }
 
 public sealed class HookException : Exception
@@ -58,9 +64,11 @@ public class RecordingBehavior : LoadedDependentBehavior<FrameworkElement>
     // Whether the recorded hooks leave the behavior loaded, as they are strictly paired
     public bool ReportedLoaded => Calls.Count % 2 == 1;
 
-    protected override void OnAssociatedObjectLoaded()
+    public bool IsLoaded => IsAssociatedObjectLoaded;
+
+    protected override void OnAssociatedObjectLoaded(FrameworkElement associatedObject)
     {
-        Record(HookKind.Loaded);
+        Record(HookKind.Loaded, associatedObject);
 
         LoadedAction?.Invoke(this);
 
@@ -70,9 +78,9 @@ public class RecordingBehavior : LoadedDependentBehavior<FrameworkElement>
         }
     }
 
-    protected override void OnAssociatedObjectUnloaded()
+    protected override void OnAssociatedObjectUnloaded(FrameworkElement associatedObject)
     {
-        Record(HookKind.Unloaded);
+        Record(HookKind.Unloaded, associatedObject);
 
         UnloadedAction?.Invoke(this);
 
@@ -82,34 +90,17 @@ public class RecordingBehavior : LoadedDependentBehavior<FrameworkElement>
         }
     }
 
-    private void Record(HookKind kind)
+    private void Record(HookKind kind, FrameworkElement associatedObject)
     {
         Calls.Add(new HookCall
         {
             Kind = kind,
             ThreadId = Environment.CurrentManagedThreadId,
-            HasAssociatedObject = AssociatedObject != null
+            HasAssociatedObject = AssociatedObject != null,
+            IsAssociatedObjectLoaded = IsAssociatedObjectLoaded,
+            Element = associatedObject,
+            ReceivedAssociatedObject = ReferenceEquals(associatedObject, AssociatedObject)
         });
-    }
-}
-
-public sealed class LoadedOnlyBehavior : LoadedDependentBehavior<FrameworkElement>
-{
-    public int LoadedCount { get; private set; }
-
-    protected override void OnAssociatedObjectLoaded()
-    {
-        LoadedCount++;
-    }
-}
-
-public sealed class UnloadedOnlyBehavior : LoadedDependentBehavior<FrameworkElement>
-{
-    public int UnloadedCount { get; private set; }
-
-    protected override void OnAssociatedObjectUnloaded()
-    {
-        UnloadedCount++;
     }
 }
 
@@ -117,12 +108,12 @@ public sealed class ButtonOnlyBehavior : LoadedDependentBehavior<Button>
 {
     public int HookCount { get; private set; }
 
-    protected override void OnAssociatedObjectLoaded()
+    protected override void OnAssociatedObjectLoaded(Button associatedObject)
     {
         HookCount++;
     }
 
-    protected override void OnAssociatedObjectUnloaded()
+    protected override void OnAssociatedObjectUnloaded(Button associatedObject)
     {
         HookCount++;
     }
@@ -241,7 +232,16 @@ public class LoadedDependentBehaviorTest
             Assert.AreEqual(expected, call.Kind, "The hooks should strictly alternate, starting with Loaded (call " + i + ").");
             Assert.AreEqual(threadId, call.ThreadId, "The hooks should run on the UI thread (call " + i + ").");
             Assert.IsTrue(call.HasAssociatedObject, "The AssociatedObject should be set in the hooks (call " + i + ").");
+            Assert.IsTrue(call.ReceivedAssociatedObject, "The hooks should be passed the AssociatedObject (call " + i + ").");
+            Assert.AreEqual(call.Kind == HookKind.Loaded, call.IsAssociatedObjectLoaded, "IsAssociatedObjectLoaded should be set before the loaded hook and cleared before the unloaded one (call " + i + ").");
+
+            if (call.Kind == HookKind.Unloaded)
+            {
+                Assert.AreSame(behavior.Calls[i - 1].Element, call.Element, "The unloaded hook should be passed the element of the loaded hook it matches (call " + i + ").");
+            }
         }
+
+        Assert.AreEqual(behavior.ReportedLoaded, behavior.IsLoaded, "IsAssociatedObjectLoaded should match the last hook that was called.");
     }
 
     private static void AssertCalls(RecordingBehavior behavior, params HookKind[] expected)
@@ -606,6 +606,48 @@ public class LoadedDependentBehaviorTest
             finally
             {
                 stage.Close();
+            }
+        });
+    }
+
+    [TestMethod]
+    public Task Reattach_ToAnotherElement_HooksArePassedEachElement()
+    {
+        return TestUtilities.RunOnUIThreadAsync(async () =>
+        {
+            Button first = new();
+            Button second = new();
+            LifetimeTracker firstTracker = new(first);
+            LifetimeTracker secondTracker = new(second);
+            RecordingBehavior behavior = new();
+            Stage firstStage = new();
+            Stage secondStage = new();
+
+            try
+            {
+                firstStage.Add(first);
+                secondStage.Add(second);
+                await TestUtilities.WaitUntilAsync(() => firstTracker.Loaded == 1 && secondTracker.Loaded == 1, "The elements should be loaded.");
+
+                behavior.Attach(first);
+                behavior.Detach();
+                behavior.Attach(second);
+
+                Assert.IsTrue(behavior.IsLoaded);
+
+                behavior.Detach();
+
+                Assert.IsFalse(behavior.IsLoaded);
+                AssertCalls(behavior, HookKind.Loaded, HookKind.Unloaded, HookKind.Loaded, HookKind.Unloaded);
+                CollectionAssert.AreEqual(
+                    new FrameworkElement[] { first, first, second, second },
+                    behavior.Calls.ConvertAll(call => call.Element),
+                    "Each hook should be passed the element the behavior was attached to.");
+            }
+            finally
+            {
+                firstStage.Close();
+                secondStage.Close();
             }
         });
     }
@@ -1142,6 +1184,49 @@ public class LoadedDependentBehaviorTest
     }
 
     [TestMethod]
+    public Task Reentrancy_UnloadedHookMovesTheBehaviorToAnotherElementWhileDetaching_StaysDetached()
+    {
+        return TestUtilities.RunOnUIThreadAsync(async () =>
+        {
+            Button element = new();
+            Button other = new();
+            LifetimeTracker otherTracker = new(other);
+            RecordingBehavior behavior = new()
+            {
+                UnloadedAction = b =>
+                {
+                    // The detach that is running clears the AssociatedObject when this returns, so this attach does nothing
+                    b.Detach();
+                    b.Attach(other);
+                }
+            };
+
+            Stage stage = new();
+            Stage otherStage = new();
+
+            try
+            {
+                otherStage.Add(other);
+                await TestUtilities.WaitUntilAsync(() => otherTracker.Loaded == 1, "The other element should be loaded.");
+
+                behavior.Attach(element);
+                stage.Add(element);
+                await WaitForCallsAsync(behavior, 1);
+
+                behavior.Detach();
+
+                AssertCalls(behavior, HookKind.Loaded, HookKind.Unloaded);
+                Assert.IsNull(behavior.AssociatedObject);
+            }
+            finally
+            {
+                stage.Close();
+                otherStage.Close();
+            }
+        });
+    }
+
+    [TestMethod]
     public Task Reentrancy_EarlierLoadedHandlerDetachesTheBehavior_NoHook()
     {
         return TestUtilities.RunOnUIThreadAsync(async () =>
@@ -1281,72 +1366,6 @@ public class LoadedDependentBehaviorTest
                 {
                     Assert.Inconclusive("The platform did not raise an unloaded hook while the element was loaded.");
                 }
-            }
-            finally
-            {
-                stage.Close();
-            }
-        });
-    }
-
-    [TestMethod]
-    public Task OnlyLoadedHookOverridden_Works()
-    {
-        return TestUtilities.RunOnUIThreadAsync(async () =>
-        {
-            Button element = new();
-            LoadedOnlyBehavior behavior = new();
-            Stage stage = new();
-
-            try
-            {
-                behavior.Attach(element);
-                stage.Add(element);
-                await TestUtilities.WaitUntilAsync(() => behavior.LoadedCount == 1, "The loaded hook should run.");
-                stage.RemoveFromParent();
-                await Task.Delay(QuietPeriodMilliseconds, TestContext.CancellationToken);
-
-                Assert.AreEqual(1, behavior.LoadedCount, "The loaded hook should not run when the element is unloaded.");
-
-                stage.Add(element);
-                await TestUtilities.WaitUntilAsync(() => behavior.LoadedCount == 2, "The loaded hook should run again when the element is loaded again.");
-                await Task.Delay(QuietPeriodMilliseconds, TestContext.CancellationToken);
-                behavior.Detach();
-
-                Assert.AreEqual(2, behavior.LoadedCount);
-            }
-            finally
-            {
-                stage.Close();
-            }
-        });
-    }
-
-    [TestMethod]
-    public Task OnlyUnloadedHookOverridden_Works()
-    {
-        return TestUtilities.RunOnUIThreadAsync(async () =>
-        {
-            Button element = new();
-            UnloadedOnlyBehavior behavior = new();
-            Stage stage = new();
-
-            try
-            {
-                behavior.Attach(element);
-                stage.Add(element);
-                await Task.Delay(QuietPeriodMilliseconds, TestContext.CancellationToken);
-
-                Assert.AreEqual(0, behavior.UnloadedCount);
-
-                stage.RemoveFromParent();
-                await TestUtilities.WaitUntilAsync(() => behavior.UnloadedCount == 1, "The unloaded hook should run.");
-
-                stage.Add(element);
-                await Task.Delay(QuietPeriodMilliseconds, TestContext.CancellationToken);
-                behavior.Detach();
-
-                Assert.AreEqual(2, behavior.UnloadedCount, "Detaching while loaded should run the unloaded hook.");
             }
             finally
             {

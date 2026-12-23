@@ -118,7 +118,7 @@ public sealed partial class ChangePropertyAction : DependencyObject, IAction
     private void UpdatePropertyValue(object targetObject, PropertyPath propertyName)
     {
         Type targetType = targetObject.GetType();
-        PropertyInfo? propertyInfo = targetType.GetRuntimeProperty(propertyName.Path);
+        PropertyInfo? propertyInfo = targetType.GetProperty(propertyName.Path);
         ValidateProperty(targetType.Name, propertyInfo);
 
         Exception? innerException = null;
@@ -126,27 +126,31 @@ public sealed partial class ChangePropertyAction : DependencyObject, IAction
         {
             object? result = null;
             Type propertyType = propertyInfo.PropertyType;
-            TypeInfo propertyTypeInfo = propertyType.GetTypeInfo();
-            if (Value == null)
+            object? value = Value;
+
+            if (value == null)
             {
                 // The result can be null if the type is generic (nullable), or the default value of the type in question
-                result = propertyTypeInfo.IsValueType ? Activator.CreateInstance(propertyType) : null;
+                result = propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null;
             }
-            else if (propertyTypeInfo.IsAssignableFrom(Value.GetType().GetTypeInfo()))
+            else if (propertyType.IsAssignableFrom(value.GetType()))
             {
-                result = Value;
+                result = value;
             }
             else
             {
-                // ToString is not supposed to return null for a non-null value
-                string valueAsString = Value.ToString() ?? string.Empty;
-                result = propertyTypeInfo.IsEnum ? Enum.Parse(propertyType, valueAsString, false) :
-                    TypeConverterHelper.Convert(valueAsString, propertyType.FullName);
+                result = propertyType.IsEnum
+                    ? Enum.Parse(propertyType, value.ToString() ?? string.Empty, false)
+                    : TypeConverterHelper.Convert(value, propertyType);
             }
 
             propertyInfo.SetValue(targetObject, result, []);
         }
         catch (FormatException e)
+        {
+            innerException = e;
+        }
+        catch (OverflowException e)
         {
             innerException = e;
         }

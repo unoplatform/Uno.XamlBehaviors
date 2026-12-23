@@ -17,7 +17,7 @@ Behaviors encapsulate reusable functionality for elements, which you add in XAML
 
 ## Versioning
 
-Versions mirror the upstream WinUI package: `3.1.0-preview1-uno.N` is upstream `3.1.0-preview1` plus Uno build `N`.
+Versions mirror the upstream WinUI package: `3.1.0-preview2-uno.N` is upstream `3.1.0-preview2` plus Uno build `N`.
 
 ## Windows App SDK
 
@@ -25,10 +25,10 @@ On the `-windows` target, reference Microsoft's package instead:
 
 ```xml
 <ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
-  <PackageReference Include="Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview1" />
+  <PackageReference Include="Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview2" />
 </ItemGroup>
 <ItemGroup Condition="!$(TargetFramework.Contains('-windows'))">
-  <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview1-uno.1" />
+  <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview2-uno.2" />
 </ItemGroup>
 ```
 
